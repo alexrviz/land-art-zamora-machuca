@@ -5,6 +5,9 @@
   const canvas = intro.querySelector('canvas');
   const title = intro.querySelector('.intro-title');
   const titleText = title.querySelector('span');
+  const root = document.documentElement;
+  const theme = document.querySelector('meta[name="theme-color"]');
+  const homeColor = theme.content;
   const page = document.querySelectorAll('body > header, body > main, body > footer');
   const context = canvas.getContext('2d', { alpha: false });
   if (!context) return;
@@ -47,7 +50,26 @@
     paper.fillRect(Math.random() * 144, Math.random() * 144, 1 + Math.random() * 1.4, 1);
   }
   const grainPattern = context.createPattern(texture, 'repeat');
+  const edgeColors = [
+    [0, '#ffffff'],
+    [850, '#966340'],
+    [2280, '#bd854f'],
+    [3840, '#638243'],
+    [5440, '#eab13f'],
+    [stages.reveal, homeColor],
+  ];
+  let edgeIndex = -1;
   let start;
+
+  function updateEdge(time) {
+    let index = edgeIndex;
+    while (edgeColors[index + 1]?.[0] <= time) index += 1;
+    if (index === edgeIndex) return;
+    edgeIndex = index;
+    const color = edgeColors[index][1];
+    root.style.setProperty('--intro-edge', color);
+    theme.content = color;
+  }
 
   function dot(x, y, radius, color) {
     context.fillStyle = color;
@@ -268,6 +290,7 @@
   function render(now) {
     start ??= now;
     const time = now - start;
+    updateEdge(time);
     const width = canvas.clientWidth;
     const height = canvas.clientHeight;
     const ratio = Math.min(devicePixelRatio || 1, 2);
@@ -276,7 +299,7 @@
     if (canvas.width !== pixelsWide || canvas.height !== pixelsHigh) {
       canvas.width = pixelsWide;
       canvas.height = pixelsHigh;
-      title.style.setProperty('--title-width', String(width * .94 / Math.max(1, titleText.offsetWidth)));
+      title.style.setProperty('--title-width', String(title.clientWidth * .94 / Math.max(1, titleText.offsetWidth)));
     }
     context.setTransform(ratio, 0, 0, ratio, 0, 0);
     if (reducedMotion.matches) {
@@ -321,10 +344,14 @@
 
   function finish() {
     intro.hidden = true;
+    root.classList.remove('intro-active');
+    root.style.removeProperty('--intro-edge');
     for (const element of page) element.inert = false;
   }
 
   for (const element of page) element.inert = true;
+  root.classList.add('intro-active');
+  updateEdge(0);
   intro.hidden = false;
   requestAnimationFrame(render);
 })();

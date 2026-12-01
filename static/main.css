@@ -152,6 +152,17 @@ footer {
 
 .signature { color: var(--accent); }
 
+.home-page {
+  min-height: 100dvh;
+  padding: env(safe-area-inset-top) env(safe-area-inset-right)
+    env(safe-area-inset-bottom) env(safe-area-inset-left);
+}
+
+.intro-active,
+.intro-active .intro {
+  background-color: var(--intro-edge, #fff);
+}
+
 .intro {
   position: fixed;
   z-index: 2;
@@ -174,6 +185,8 @@ footer {
 .intro-title {
   position: absolute;
   inset: 0;
+  left: env(safe-area-inset-left);
+  right: env(safe-area-inset-right);
   display: grid;
   place-items: center;
   color: #3d2615;
